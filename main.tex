@@ -41,6 +41,10 @@
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{corollary}{Corollary}[theorem]
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{plain}
 \newtheorem*{problem}{Problem}
 
 \title{A Very Interesting Title}
@@ -58,13 +62,161 @@
 
 This problem is inspired by the bamboo trimming problem. Suppose there are $n$ bamboos, each with growth rate $g_i > 0$ for $i \in \{1, 2, \ldots, n\}$ such that the height of each bamboo increases by its growth rate at the beginning of each round. At the end of every round, the player can select one of the bamboos to cut, so that its height becomes zero. Our goal is to find the schedule to cut the bamboos so as to minimize the maximum height of all bamboos. 
 
-The problem as stated has been solved~\cite{}. So have some other variants~\cite{}. We extended it by considering the case where bamboos form a connected graph $G = (V, E)$ such that $V$ is the set of bamboos and $E$ are the set of edges (i.e., roads) between them. In each round, the player is restricted to cutting only those bamboos which share an edge with the last bamboo that was cut. In the first round, the player may choose any of the bamboos. Note this is a generalization of the original problem, which is represented in this model by a complete graph. Two interesting questions arise:
+The problem as stated has been solved. So have some other variants. We extended it by considering the case where bamboos form a connected graph $G = (V, E)$ such that $V$ is the set of bamboos and $E$ are the set of edges (i.e., roads) between them. In each round, the player is restricted to cutting only those bamboos which share an edge with the last bamboo that was cut. In the first round, the player may choose any of the bamboos. Note this is a generalization of the original problem, which is represented in this model by a complete graph. Two interesting questions arise:
 \begin{enumerate}
     \item Given the graph, what is the optimal schedule? How does it affect the guarantees of the complete-graph version.
     \item Suppose we have a budget of $k \geq n-1$ edges and \textit{we} get to decide $E$. What is the best way to place the edges?
 \end{enumerate}
 
 \section{Formalization Attempt}
+
+\textit{Prompt Given to Claude:} Given the introduction above, can you help me find related work, create a refs.bib of 5-10 most related problems (not more!) with fully hydrated bib files (with DOIs, verify authors, titles, venues, etc... prefer proceedings versions). Then, I want you to help me formalize it a bit. Don't edit the above intro section, just write into Formalization Attempt section. Keep it SHORT, clean, easy to understand. Short direct sentences. Academic/mathematical in tone.
+
+\subsection{Model}
+
+The gardener is a single agent walking a road network. Bamboos sit at the vertices, roads are the edges, and one round is the time needed to walk one road and make one cut. This is the only change from the original problem, and it is what ties the schedule to the topology of the garden.
+
+An instance is a pair $(G, g)$, where $G = (V, E)$ is a connected simple graph on $V = \{1, 2, \ldots, n\}$ and $g \in \mathbb{R}_{>0}^{V}$ assigns a growth rate $g_i$ to each vertex. The objective below is homogeneous in $g$, so we lose nothing by normalizing $\sum_{i \in V} g_i = 1$. Under this normalization the garden gains exactly one unit of height per round, so a backlog of $H$ reads as a multiple of the per-round growth of the whole garden.
+
+A \emph{schedule} is an infinite walk $\sigma = (\sigma_1, \sigma_2, \ldots)$ in $G$, that is, $\sigma_t \in V$ for all $t \geq 1$ and $\{\sigma_t, \sigma_{t+1}\} \in E$ for all $t \geq 1$. The starting vertex $\sigma_1$ is unconstrained. The walk never stops, since the gardener cuts something in every round. Let $\Sigma(G)$ denote the set of all schedules.
+
+Round $t$ has two phases. First every bamboo grows by its rate. Then the bamboo at $\sigma_t$ is cut down to zero. Writing $h_i(t)$ for the height of bamboo $i$ at the end of round $t$, we have $h_i(0) = 0$ and
+\[
+h_i(t) =
+\begin{cases}
+0 & \text{if } i = \sigma_t, \\
+h_i(t-1) + g_i & \text{otherwise.}
+\end{cases}
+\]
+Bamboo $i$ therefore reaches height $h_i(t-1) + g_i$ during round $t$, just before a cut that may or may not come. We take the maximum over these peaks rather than over the post-cut heights $h_i(t)$. A bamboo is tallest at the instant it is cut, so measuring only after the cut would let a schedule hide its worst case. The \emph{backlog} of $\sigma$ is the largest height ever reached,
+\[
+H(\sigma) = \sup_{t \geq 1} \max_{i \in V} \big( h_i(t-1) + g_i \big).
+\]
+
+\begin{problem}[Graph Bamboo Trimming, \textsc{GBT}]
+Given $(G, g)$, compute $\mathrm{OPT}(G, g) = \inf_{\sigma \in \Sigma(G)} H(\sigma)$ and a schedule attaining it.
+\end{problem}
+
+Because $G$ is simple, a schedule can never cut the same bamboo twice in a row. In the complete case this costs nothing: recutting the bamboo just cut removes only $g_i$ and wastes a round that any other bamboo would put to better use. So \textsc{GBT} on $K_n$ with $n \geq 2$ is exactly discrete Bamboo Garden Trimming~\cite{gasieniec2017bamboo}, and the graph version is a genuine generalization. For sparse $G$ we take the restriction as part of the model, matching the informal description above.
+
+\subsection{Backlog as a gap objective}
+
+Heights are a redundant description of a schedule. A bamboo's height depends only on how long it has gone uncut, so the objective is determined entirely by the gaps between successive cuts. Making this precise removes the heights from the problem.
+
+Let $t_i^1 < t_i^2 < \cdots$ be the rounds in which $\sigma$ cuts vertex $i$, and put $t_i^0 = 0$ so that the wait before the first cut counts as a gap. Define the \emph{maximum gap}
+\[
+T_i(\sigma) = \sup_{j \geq 1} \big( t_i^{j} - t_i^{j-1} \big) \in \mathbb{N} \cup \{\infty\},
+\]
+with $T_i(\sigma) = \infty$ if $i$ is cut finitely often.
+
+\begin{lemma}\label{lem:gap}
+$H(\sigma) = \max_{i \in V} g_i T_i(\sigma)$ for every $\sigma \in \Sigma(G)$.
+\end{lemma}
+
+\begin{proof}
+Fix $i$ and $j \geq 1$. For $t_i^{j-1} < t \leq t_i^{j}$ the height attained by $i$ in round $t$ is $g_i (t - t_i^{j-1})$, which is maximized at $t = t_i^{j}$. Hence $\sup_t (h_i(t-1) + g_i) = g_i T_i(\sigma)$. Take the maximum over $i$.
+\end{proof}
+
+Lemma~\ref{lem:gap} restates \textsc{GBT} in purely combinatorial terms: find an infinite walk in $G$ minimizing the maximum weighted revisit gap. Only a covering condition on the walk remains, and a fast-growing bamboo is simply one that must be revisited often. This is also the form in which the problem is recognizable elsewhere. On $K_n$ with $g_i = 1 / p_i$, asking whether some schedule achieves $H(\sigma) \leq 1$ is asking whether each $i$ can be cut at least once in every $p_i$ consecutive rounds, which is Pinwheel Scheduling~\cite{holte1989pinwheel}. Replacing unit-length edges by arbitrary travel times and rounds by continuous time gives continuous Bamboo Garden Trimming~\cite{gasieniec2017bamboo,hohne2023approximation}.
+
+\subsection{A fractional lower bound}
+
+The graph constrains a schedule through the visit frequencies it can sustain. Suppose vertex $i$ is cut in a $f_i$ fraction of all rounds. Its gaps then average $1 / f_i$, so its height reaches at least about $g_i / f_i$, and the backlog is at least $\max_i g_i / f_i$. The question is which frequency vectors a walk in $G$ can realize.
+
+Long walks answer this almost exactly. Every visit to a vertex is entered along one arc and left along another, so the arc traversal counts of a long walk obey flow conservation up to an error that vanishes with the length of the walk. In the limit they form a circulation, and the visit frequency of a vertex is its throughput in that circulation. Dropping integrality and the timing of individual cuts, and optimizing over all circulations instead, leaves a small linear program that lower bounds $\mathrm{OPT}(G, g)$.
+
+Let $A = \{(u,v), (v,u) : \{u,v\} \in E\}$ be the arc set of $G$. Define the \emph{visit polytope} of $G$ as the set of vertex throughputs of unit-mass circulations,
+\[
+\mathcal{F}(G) = \Big\{ f \in \mathbb{R}_{\geq 0}^{V} \;:\; \exists\, x \in \mathbb{R}_{\geq 0}^{A} \text{ with } \sum_{a \in A} x_a = 1 \text{ and } \sum_{(u,v) \in A} x_{uv} = \sum_{(v,w) \in A} x_{vw} = f_v \ \ \forall v \in V \Big\},
+\]
+and set
+\[
+\mathrm{LB}(G, g) = \inf \Big\{ \max_{i \in V} \tfrac{g_i}{f_i} \;:\; f \in \mathcal{F}(G),\ f > 0 \Big\}.
+\]
+The polytope depends on $G$ alone. The rates enter only through the objective, which is where the two halves of an instance meet.
+
+\begin{theorem}\label{thm:lb}
+$\mathrm{OPT}(G, g) \geq \mathrm{LB}(G, g)$.
+\end{theorem}
+
+\begin{proof}
+Let $\sigma \in \Sigma(G)$ with $H = H(\sigma) < \infty$. By Lemma~\ref{lem:gap}, $T_i(\sigma) \leq H / g_i$ for every $i$. Let $x^{(T)}_a$ be the fraction of the first $T$ steps of $\sigma$ that traverse arc $a$, and let $f^{(T)}_v$ be the fraction of the first $T$ rounds that cut $v$. Each visit to $v$ is entered and left along an arc, so flow conservation at $v$ holds up to an additive $1/T$. The vectors $(x^{(T)}, f^{(T)})$ lie in a compact set, so some subsequence converges; its limit $(x, f)$ satisfies the constraints defining $\mathcal{F}(G)$, hence $f \in \mathcal{F}(G)$. Since $i$ is cut at least once in every window of $T_i(\sigma)$ consecutive rounds, $f_i \geq 1 / T_i(\sigma) \geq g_i / H > 0$, hence $\max_i g_i / f_i \leq H$. Therefore $\mathrm{LB}(G,g) \leq H$, and taking the infimum over $\sigma$ gives the claim.
+\end{proof}
+
+Two corollaries follow from simple facts about $\mathcal{F}(G)$. Both are stated for arbitrary $g$, not only for normalized $g$. Both are proved the same way: bound how much frequency a set of vertices can collectively receive, then charge the growth of that set against it.
+
+\begin{corollary}[density]\label{cor:density}
+$\mathrm{OPT}(G, g) \geq \sum_{i \in V} g_i$.
+\end{corollary}
+
+\begin{proof}
+Every $f \in \mathcal{F}(G)$ satisfies $\sum_{v \in V} f_v = \sum_{a \in A} x_a = 1$, since each unit of arc mass enters exactly one vertex. If $\max_i g_i / f_i < c$ then $f_i > g_i / c$ for all $i$, and summing gives $1 > (\sum_i g_i) / c$. Apply Theorem~\ref{thm:lb}.
+\end{proof}
+
+\begin{corollary}[independent sets]\label{cor:indep}
+If $S \subseteq V$ is independent in $G$, then $\mathrm{OPT}(G, g) \geq 2 \sum_{i \in S} g_i$.
+\end{corollary}
+
+\begin{proof}
+Let $f \in \mathcal{F}(G)$ with witness $x$. No arc joins two vertices of $S$, so the mass entering $S$ equals $\sum_{i \in S} f_i$, and so does the mass leaving $S$; these two arc sets are disjoint, hence $\sum_{i \in S} f_i \leq 1/2$. If $\max_i g_i / f_i < c$ then $f_i > g_i / c$ for all $i \in S$, so $c > 2\sum_{i \in S} g_i$. Apply Theorem~\ref{thm:lb}.
+\end{proof}
+
+The mechanism behind Corollary~\ref{cor:indep} is elementary: the gardener cannot stand on two vertices of $S$ in consecutive rounds, so at most half of all rounds can serve $S$, and the growth of $S$ must be absorbed in those rounds alone. Taking $S = \{i\}$ recovers $\mathrm{OPT}(G, g) \geq 2 \max_i g_i$, which already holds for $K_n$. The bound bites hardest when $G$ is sparse, because sparse graphs have large independent sets. For a star with center $c$, taking $S = V \setminus \{c\}$ gives $\mathrm{OPT}(G, g) \geq 2 \sum_{i \neq c} g_i$, and every tree has an independent set containing at least half of its vertices.
+
+The next example shows that both corollaries can be tight, and gives the first concrete price for sparsity.
+
+\begin{example}\label{ex:uniform}
+Let $g_i = 1/n$ for all $i$. On $K_n$, round robin gives every vertex a gap of exactly $n$, so $H = 1$, matching Corollary~\ref{cor:density}. Hence $\mathrm{OPT}(K_n, g) = 1$.
+
+On the star $S_c$ with center $c$, the gardener must alternate between $c$ and a leaf. Cycling through the leaves in order gives $T_c = 2$ and $T_i = 2(n-1)$ for every leaf, so $H = 2(n-1)/n$. Corollary~\ref{cor:indep} with $S = V \setminus \{c\}$ gives the matching lower bound $2(n-1)/n$, so $\mathrm{OPT}(S_c, g) = 2(n-1)/n$ exactly. The star pays a factor $2 - 2/n$ for having only $n-1$ edges.
+\end{example}
+
+\subsection{The two questions}
+
+Edges are only ever helpful. If $E \subseteq E'$ then every walk in $G$ is a walk in $G'$, so $\Sigma(G) \subseteq \Sigma(G')$ and $\mathrm{OPT}(G', g) \leq \mathrm{OPT}(G, g)$. In particular $\mathrm{OPT}(K_n, g)$ is the minimum over all graphs on $V$, so the original problem is the best case and every graph can be scored against it. We call the resulting ratio the \emph{price of sparsity} of $G$,
+\[
+\rho(G, g) = \frac{\mathrm{OPT}(G, g)}{\mathrm{OPT}(K_n, g)} \geq 1 .
+\]
+
+The first question asks for $\mathrm{OPT}(G, g)$ when $G$ is given. The second turns the graph into a decision variable and asks how to spend a fixed number of edges.
+
+\begin{problem}[Design]
+Fix $g$ and a budget $k$ with $n - 1 \leq k \leq \binom{n}{2}$. Let $\mathcal{G}_k$ be the connected spanning graphs on $V$ with at most $k$ edges. Compute
+\[
+\mathrm{OPT}_k(g) = \min_{G \in \mathcal{G}_k} \mathrm{OPT}(G, g)
+\qquad\text{and}\qquad
+\rho_k(n) = \sup_{g} \frac{\mathrm{OPT}_k(g)}{\mathrm{OPT}(K_n, g)} .
+\]
+\end{problem}
+
+Here $\mathrm{OPT}_k(g)$ is nonincreasing in $k$, and $\rho_{\binom{n}{2}}(n) = 1$ because the budget then permits $K_n$. The first thing to settle is whether a tight budget can be catastrophic. It cannot: the smallest legal budget already suffices to stay within a constant factor of the complete graph.
+
+\begin{proposition}\label{prop:star}
+Let $n \geq 2$ and let $S_c$ be the star on $V$ centered at $c$. Then $\mathrm{OPT}(S_c, g) \leq 2\, \mathrm{OPT}(K_n, g)$ for every $c \in V$. Consequently $\rho_k(n) \leq 2$ for all $k \geq n - 1$.
+\end{proposition}
+
+\begin{proof}
+Let $\tau \in \Sigma(K_n)$ with $H = H(\tau) < \infty$, and let $\tau'$ be obtained from $\tau$ by deleting every occurrence of $c$. Every vertex occurs infinitely often in $\tau$, so $\tau'$ is an infinite sequence of leaves, and deleting entries cannot increase a gap, so $T_i(\tau') \leq T_i(\tau)$ for every $i \neq c$. The interleaving $\sigma = (c, \tau'_1, c, \tau'_2, c, \tau'_3, \ldots)$ is a walk in $S_c$ with $T_c(\sigma) = 2$ and $T_i(\sigma) = 2 T_i(\tau')$ for $i \neq c$. Corollary~\ref{cor:density} gives $g_c \leq \sum_{j \in V} g_j \leq H$, so by Lemma~\ref{lem:gap},
+\[
+H(\sigma) = \max\Big\{ 2 g_c,\ \max_{i \neq c} 2 g_i T_i(\tau') \Big\} \leq \max\{ 2 g_c,\ 2H \} = 2H .
+\]
+Taking the infimum over $\tau$ finishes the proof.
+\end{proof}
+
+The construction is the obvious one. Park the gardener at a hub and route every cut through it, so that each round of the original schedule becomes two. This doubles every gap, and it also gives the hub a cut every other round, which is more than it can possibly need. Example~\ref{ex:uniform} shows that the factor $2$ cannot be improved for stars, since uniform rates force $\rho(S_c, g) = 2 - 2/n$. Whether some other tree beats the star on uniform rates is exactly the kind of question the design problem asks.
+
+So the design question is not whether a constant is achievable, but which constant, and which graph achieves it. The open questions are then concrete.
+\begin{itemize}
+    \item How hard is \textsc{GBT} for a given $G$? What approximation ratios are achievable, and how do the guarantees known for $K_n$ degrade with the structure of $G$?
+    \item Is $\mathrm{LB}(G, g)$ always within a constant factor of $\mathrm{OPT}(G, g)$, as it is for $K_n$? It is tight on both graphs of Example~\ref{ex:uniform}, but it is blind to parity and to integrality, so a graph on which it is loose would be informative.
+    \item Proposition~\ref{prop:star} gives $\rho_{n-1}(n) \leq 2$, and Example~\ref{ex:uniform} shows this is tight for stars. Determine $\rho_{n-1}(n)$ exactly, and identify the worst rate vector. Does some other tree beat the star on uniform rates?
+    \item Is a star ever an optimal design? Which tree minimizes the backlog for a given $g$, and does the optimal $k$-edge design come from a family determined by sorting $g$, such as a broom or a clique joined to a path?
+    \item Is $\rho_k(n) = 1$ only for $k = \binom{n}{2}$? More generally, how quickly does $\rho_k(n)$ fall as the budget grows?
+\end{itemize}
+
+\subsection{Related problems}
+
+Discrete Bamboo Garden Trimming is the case $G = K_n$~\cite{gasieniec2017bamboo}. Pinwheel-based algorithms attain the worst-case optimal backlog $2$ under our normalization; the best known approximation ratio with respect to $\mathrm{OPT}(K_n, g)$ is $10/7$~\cite{hohne2023approximation}, and the natural greedy rules are known to be weaker, with $\textsc{Reduce-Fastest}(x)$ having backlog exactly $x+1$ for $x \geq 2$~\cite{kuszmaul2022bamboo}. Its decision version is Pinwheel Scheduling~\cite{holte1989pinwheel}, and the same $\max_i g_i T_i$ objective appears as backlog in cup games~\cite{bender2019achieving}. Continuous Bamboo Garden Trimming replaces our unit-length edges by a metric of travel times but keeps the host graph complete; it is solved only in restricted cases, such as stars~\cite{hohne2023approximation}. The closest movement-constrained relatives are the cyclic-routing UAV problem, in which an agent traverses a graph and each target has a relative deadline, and which is PSPACE-complete~\cite{ho2015cyclic}; the periodic latency problem, in which a unit-speed server must revisit each client within its own period~\cite{coene2011charlemagne}; and min-max latency patrolling, in which robots move in a metric space and minimize the maximum weighted revisit gap~\cite{afshani2022cyclic}. Polyamorous Scheduling generalizes Bamboo Garden Trimming by attaching demands to the edges of a graph rather than constraining where the cutter may go~\cite{gasieniec2024polyamorous}. To our knowledge, the constraint that consecutive cuts be adjacent in a given sparse graph, and the resulting network design question, have not been studied.
 
 \printbibliography
 
