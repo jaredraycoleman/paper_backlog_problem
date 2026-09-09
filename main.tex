@@ -1,0 +1,63 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{authblk}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{nameref}
+\usepackage{placeins}
+\usepackage{hyperref}
+\usepackage{biblatex}
+\usepackage[dvipsnames]{xcolor}
+\hypersetup{
+    colorlinks,
+    linkcolor={blue!80!black},
+    citecolor={blue!80!black},
+    urlcolor={blue!80!black}
+}
+
+\usepackage{lipsum}
+\usepackage{enumitem}
+
+% Command for writing comments
+\newcommand\JC[1]{{\color{Maroon} JC: #1}}         % Jared:    Use \JC{my note}
+
+\newcommand*{\doi}[1]{DOI: \href{http://dx.doi.org/#1}{#1}}\setitemize{noitemsep,topsep=5pt,parsep=2pt,partopsep=0pt}
+
+% bibliography
+\addbibresource{refs.bib}
+
+
+% SETUP
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}{Corollary}[theorem]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem*{problem}{Problem}
+
+\title{A Very Interesting Title}
+\author[1]{Jared Coleman}
+\affil[1]{Loyola Marymount University}
+
+\date{June 23, 2023}
+
+
+\begin{document}
+\maketitle
+
+
+\section{Introduction}
+
+Suppose we have a graph $G = (V, E)$ with $|V| = n$ nodes and initially $|E| = 0$ edges. Each node $v_i \in V$ has a growth rate $g_i > 0$. 
+
+\printbibliography
+
+\end{document}
