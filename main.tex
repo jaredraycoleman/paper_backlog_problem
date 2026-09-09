@@ -56,7 +56,15 @@
 
 \section{Introduction}
 
-Suppose we have a graph $G = (V, E)$ with $|V| = n$ nodes and initially $|E| = 0$ edges. Each node $v_i \in V$ has a growth rate $g_i > 0$. 
+This problem is inspired by the bamboo trimming problem. Suppose there are $n$ bamboos, each with growth rate $g_i > 0$ for $i \in \{1, 2, \ldots, n\}$ such that the height of each bamboo increases by its growth rate at the beginning of each round. At the end of every round, the player can select one of the bamboos to cut, so that its height becomes zero. Our goal is to find the schedule to cut the bamboos so as to minimize the maximum height of all bamboos. 
+
+The problem as stated has been solved~\cite{}. So have some other variants~\cite{}. We extended it by considering the case where bamboos form a connected graph $G = (V, E)$ such that $V$ is the set of bamboos and $E$ are the set of edges (i.e., roads) between them. In each round, the player is restricted to cutting only those bamboos which share an edge with the last bamboo that was cut. In the first round, the player may choose any of the bamboos. Note this is a generalization of the original problem, which is represented in this model by a complete graph. Two interesting questions arise:
+\begin{enumerate}
+    \item Given the graph, what is the optimal schedule? How does it affect the guarantees of the complete-graph version.
+    \item Suppose we have a budget of $k \geq n-1$ edges and \textit{we} get to decide $E$. What is the best way to place the edges?
+\end{enumerate}
+
+\section{Formalization Attempt}
 
 \printbibliography
 
