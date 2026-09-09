@@ -47,11 +47,13 @@
 \theoremstyle{plain}
 \newtheorem*{problem}{Problem}
 
-\title{A Very Interesting Title}
+\title{Graph Bamboo Trimming}
 \author[1]{Jared Coleman}
+\author[2]{Oscar Morales-Ponce}
 \affil[1]{Loyola Marymount University}
+\affil[2]{California State University, Long Beach}
 
-\date{June 23, 2023}
+\date{\today}
 
 
 \begin{document}
@@ -97,7 +99,7 @@ H(\sigma) = \sup_{t \geq 1} \max_{i \in V} \big( h_i(t-1) + g_i \big).
 Given $(G, g)$, compute $\mathrm{OPT}(G, g) = \inf_{\sigma \in \Sigma(G)} H(\sigma)$ and a schedule attaining it.
 \end{problem}
 
-Because $G$ is simple, a schedule can never cut the same bamboo twice in a row. In the complete case this costs nothing: recutting the bamboo just cut removes only $g_i$ and wastes a round that any other bamboo would put to better use. So \textsc{GBT} on $K_n$ with $n \geq 2$ is exactly discrete Bamboo Garden Trimming~\cite{gasieniec2017bamboo}, and the graph version is a genuine generalization. For sparse $G$ we take the restriction as part of the model, matching the informal description above.
+Because $G$ is simple, a schedule can never cut the same bamboo twice in a row. In the complete case this costs nothing: recutting the bamboo just cut removes only $g_i$ and wastes a round that any other bamboo would put to better use. So \textsc{GBT} on $K_n$ with $n \geq 2$ is exactly discrete Bamboo Garden Trimming~\cite{gasieniec2017bamboo}, and the graph version is a genuine generalization.
 
 \subsection{Backlog as a gap objective}
 
