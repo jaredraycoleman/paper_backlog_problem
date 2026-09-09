@@ -103,7 +103,7 @@ Because $G$ is simple, a schedule can never cut the same bamboo twice in a row. 
 
 \subsection{Backlog as a gap objective}
 
-Heights are a redundant description of a schedule. A bamboo's height depends only on how long it has gone uncut, so the objective is determined entirely by the gaps between successive cuts. Making this precise removes the heights from the problem.
+A bamboo's height carries no information beyond how long it has gone uncut. Its rate converts that waiting time into a height, so for a fixed instance the objective is a function of the revisit gaps alone. The growth rates determine how costly a given gap is, and a fast-growing bamboo is exactly one whose gaps must be kept short.
 
 Let $t_i^1 < t_i^2 < \cdots$ be the rounds in which $\sigma$ cuts vertex $i$, and put $t_i^0 = 0$ so that the wait before the first cut counts as a gap. Define the \emph{maximum gap}
 \[
@@ -119,7 +119,7 @@ $H(\sigma) = \max_{i \in V} g_i T_i(\sigma)$ for every $\sigma \in \Sigma(G)$.
 Fix $i$ and $j \geq 1$. For $t_i^{j-1} < t \leq t_i^{j}$ the height attained by $i$ in round $t$ is $g_i (t - t_i^{j-1})$, which is maximized at $t = t_i^{j}$. Hence $\sup_t (h_i(t-1) + g_i) = g_i T_i(\sigma)$. Take the maximum over $i$.
 \end{proof}
 
-Lemma~\ref{lem:gap} restates \textsc{GBT} in purely combinatorial terms: find an infinite walk in $G$ minimizing the maximum weighted revisit gap. Only a covering condition on the walk remains, and a fast-growing bamboo is simply one that must be revisited often. This is also the form in which the problem is recognizable elsewhere. On $K_n$ with $g_i = 1 / p_i$, asking whether some schedule achieves $H(\sigma) \leq 1$ is asking whether each $i$ can be cut at least once in every $p_i$ consecutive rounds, which is Pinwheel Scheduling~\cite{holte1989pinwheel}. Replacing unit-length edges by arbitrary travel times and rounds by continuous time gives continuous Bamboo Garden Trimming~\cite{gasieniec2017bamboo,hohne2023approximation}.
+Lemma~\ref{lem:gap} restates \textsc{GBT} in purely combinatorial terms: find an infinite walk in $G$ minimizing the maximum weighted revisit gap. Heights are gone, and what remains is a weighted covering condition on the walk. This is also the form in which the problem is recognizable elsewhere. On $K_n$ with $g_i = 1 / p_i$, asking whether some schedule achieves $H(\sigma) \leq 1$ is asking whether each $i$ can be cut at least once in every $p_i$ consecutive rounds, which is Pinwheel Scheduling~\cite{holte1989pinwheel}. Replacing unit-length edges by arbitrary travel times and rounds by continuous time gives continuous Bamboo Garden Trimming~\cite{gasieniec2017bamboo,hohne2023approximation}.
 
 \subsection{A fractional lower bound}
 
