@@ -70,7 +70,7 @@ The problem as stated has been solved. So have some other variants. We extended 
     \item Suppose we have a budget of $k \geq n-1$ edges and \textit{we} get to decide $E$. What is the best way to place the edges?
 \end{enumerate}
 
-\section{Formalization Attempt}
+\section{Formalization Attempt (with help from Claude)}
 
 \textit{Prompt Given to Claude:} Given the introduction above, can you help me find related work, create a refs.bib of 5-10 most related problems (not more!) with fully hydrated bib files (with DOIs, verify authors, titles, venues, etc... prefer proceedings versions). Then, I want you to help me formalize it a bit. Don't edit the above intro section, just write into Formalization Attempt section. Keep it SHORT, clean, easy to understand. Short direct sentences. Academic/mathematical in tone.
 
@@ -106,9 +106,10 @@ Because $G$ is simple, a schedule can never cut the same bamboo twice in a row. 
 A bamboo's height carries no information beyond how long it has gone uncut. Its rate converts that waiting time into a height, so for a fixed instance the objective is a function of the revisit gaps alone. The growth rates determine how costly a given gap is, and a fast-growing bamboo is exactly one whose gaps must be kept short.
 
 Let $t_i^1 < t_i^2 < \cdots$ be the rounds in which $\sigma$ cuts vertex $i$, and put $t_i^0 = 0$ so that the wait before the first cut counts as a gap. Define the \emph{maximum gap}
-\[
-T_i(\sigma) = \sup_{j \geq 1} \big( t_i^{j} - t_i^{j-1} \big) \in \mathbb{N} \cup \{\infty\},
-\]
+\begin{equation}
+T_i(\sigma) = \sup_{j \geq 1} \big( t_i^{j} - t_i^{j-1} \big) \in \mathbb{N} \cup \{\infty\},    
+\end{equation}
+
 with $T_i(\sigma) = \infty$ if $i$ is cut finitely often.
 
 \begin{lemma}\label{lem:gap}
