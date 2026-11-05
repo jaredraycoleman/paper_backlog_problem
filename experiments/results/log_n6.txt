@@ -1,0 +1,2 @@
+n=6: 613 weight vectors, writing /home/jared/projects/mobile_agents/paper_backlog_problem/experiments/results/search_n6.jsonl
+  500/613  481s
