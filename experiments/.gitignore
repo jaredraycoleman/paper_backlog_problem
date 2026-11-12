@@ -1,0 +1,12 @@
+# Python bytecode and numba JIT cache
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+
+# Environments and tooling
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/

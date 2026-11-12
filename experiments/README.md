@@ -19,6 +19,12 @@ uv run pytest -q
 - `scripts/verify_examples.py`: the two n = 4 examples (line-optimal and star-optimal).
 - `scripts/search.py --n 5 --nmax 40`: every integer weight vector with total at most nmax (up to relabeling), exact best OPT for every tree shape. Writes `results/search_n{n}.jsonl`.
 - `scripts/analyze.py`: writes `results/summary.md` and `results/figures/`.
+- `scripts/bounds.py`: compares the balance bound (2 times the max-weight independent set) and the centrality bound (2 max_v w_v ecc(v)) with the exact optimum. The centrality bound is exact on paths.
+- `scripts/heap_check.py`, `scripts/branching.py`: degree structure of optimal trees (heap ordering, light leaves, degree against weight).
+- `scripts/coupling.py`: compares OPT with the decoupled bound, which treats each colour class of the tree as an independent half-speed pinwheel instance.
+- `scripts/harmonic.py`: the same bounds for power-of-two weights.
+- `scripts/star_pinwheel.py`: the leaf pinwheel instance of the best star, and when density alone sets its value.
+- `scripts/remove_lightest.py [--distinct]`: whether deleting the lightest leaf of an optimal tree leaves an optimal tree.
 - `wolfram/lb_duality.wls`: symbolic proof (quantifier elimination) that on each tree shape with n at most 5 the circulation bound LB(T, g) equals 2 times the max-weight independent set, and that this fails on the triangle.
 - `wolfram/certify.wls`: independent Wolfram implementation of the feasibility test, used to re-certify the line, star, and fork examples.
 
