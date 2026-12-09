@@ -218,16 +218,160 @@ H(\sigma) = \max\Big\{ 2 g_c,\ \max_{i \neq c} 2 g_i T_i(\tau') \Big\} \leq \max
 Taking the infimum over $\tau$ finishes the proof.
 \end{proof}
 
-The construction is the obvious one. Park the gardener at a hub and route every cut through it, so that each round of the original schedule becomes two. This doubles every gap, and it also gives the hub a cut every other round, which is more than it can possibly need. Example~\ref{ex:uniform} shows that the factor $2$ cannot be improved for stars, since uniform rates force $\rho(S_c, g) = 2 - 2/n$. Whether some other tree beats the star on uniform rates is exactly the kind of question the design problem asks.
+The construction is the obvious one. Park the gardener at a hub and route every cut through it, so that each round of the original schedule becomes two. This doubles every gap, and it also gives the hub a cut every other round, which is more than it can possibly need. Example~\ref{ex:uniform} shows that the factor $2$ cannot be improved for stars, since uniform rates force $\rho(S_c, g) = 2 - 2/n$. No other tree does better on uniform rates (Lemma~\ref{lem:cover}), but for other rates the best tree is a different question, and it is the one the design problem asks.
 
 So the design question is not whether a constant is achievable, but which constant, and which graph achieves it. The open questions are then concrete.
 \begin{itemize}
-    \item How hard is \textsc{GBT} for a given $G$? Proposition~\ref{prop:np} gives NP-hardness on general graphs. Is it hard on trees? What approximation ratios are achievable, and how do the guarantees known for $K_n$ degrade with the structure of $G$?
+    \item How hard is \textsc{GBT} for a given $G$? Proposition~\ref{prop:np} gives NP-hardness on general graphs, and Proposition~\ref{prop:starpin} shows that stars are as hard as pinwheel scheduling. What approximation ratios are achievable, and how do the guarantees known for $K_n$ degrade with the structure of $G$?
     \item Is $\mathrm{LB}(G, g)$ always within a constant factor of $\mathrm{OPT}(G, g)$, as it is for $K_n$? It is tight on both graphs of Example~\ref{ex:uniform}, but it is blind to parity and to integrality, so a graph on which it is loose would be informative.
-    \item Proposition~\ref{prop:star} gives $\rho_{n-1}(n) \leq 2$, and Example~\ref{ex:uniform} shows this is tight for stars. Determine $\rho_{n-1}(n)$ exactly, and identify the worst rate vector. Does some other tree beat the star on uniform rates?
-    \item Is a star ever an optimal design? Which tree minimizes the backlog for a given $g$, and does the optimal $k$-edge design come from a family determined by sorting $g$, such as a broom or a clique joined to a path?
+    \item Proposition~\ref{prop:star} gives $\rho_{n-1}(n) \leq 2$, and Example~\ref{ex:uniform} shows this is tight for stars. Determine $\rho_{n-1}(n)$ exactly, and identify the worst rate vector. By Lemma~\ref{lem:cover} no tree beats the star on uniform rates.
+    \item Which tree minimizes the backlog for a given $g$? By Theorem~\ref{thm:heap} it can be taken heap-ordered, and Example~\ref{ex:fork} shows it need not be a path or a star. Is the best of a path and a star always within $4/3$ of the best tree? Is there an explicit design with a proven factor below $4$?
     \item Is $\rho_k(n) = 1$ only for $k = \binom{n}{2}$? More generally, how quickly does $\rho_k(n)$ fall as the budget grows?
 \end{itemize}
+
+\subsection{Trees}
+
+The smallest budget, $k = n - 1$, forces $G$ to be a tree. This subsection collects what we can prove about \textsc{GBT} on trees. Throughout, $T$ is a tree on $n \geq 3$ vertices, $d$ is graph distance, and $\mathrm{ecc}(v) = \max_u d(v, u)$ is the eccentricity of $v$. We use that a schedule with finite backlog may be assumed periodic~\cite{alamdari2014persistent}: for a target backlog the gardener's position and the bounded waiting times form a finite state space, so a feasible infinite walk yields a feasible cycle.
+
+Two elementary facts drive everything else. The first holds on every graph and says that a vertex far from some other vertex cannot be cut often.
+
+\begin{lemma}[centrality]\label{lem:ecc}
+Let $G$ be connected and $\sigma \in \Sigma(G)$ with $H(\sigma) < \infty$. Then $T_v(\sigma) \geq 2\, \mathrm{ecc}(v)$ for every $v$. Hence $\mathrm{OPT}(G, g) \geq 2 \max_v g_v\, \mathrm{ecc}(v)$.
+\end{lemma}
+
+\begin{proof}
+Let $u$ be a vertex with $d(v, u) = \mathrm{ecc}(v)$. Both $u$ and $v$ are cut infinitely often, so pick a round $s$ in which $u$ is cut, later than the first cut of $v$. The last cut of $v$ before $s$ is at round at most $s - d(v, u)$ and the next cut of $v$ after $s$ is at round at least $s + d(v, u)$. These are consecutive cuts of $v$, at least $2 d(v, u)$ rounds apart.
+\end{proof}
+
+The second is parity. A tree is bipartite, so a walk alternates between its two colour classes and returns to a vertex only after an even number of rounds.
+
+\begin{lemma}[forced star]\label{lem:forced}
+Let $\sigma \in \Sigma(T)$ and suppose $H(\sigma) < 4 g_v$ for some vertex $v$. Then $T$ is the star centered at $v$.
+\end{lemma}
+
+\begin{proof}
+Consecutive cuts of $v$ are an even number of rounds apart, at least $2$, and by Lemma~\ref{lem:gap} fewer than $4$. So they are exactly $2$ apart, and from its first cut of $v$ onward $\sigma$ alternates $v$ with other vertices. Every other vertex is cut at some point, so every other vertex is adjacent to $v$, and a tree in which $v$ is adjacent to all others is the star centered at $v$.
+\end{proof}
+
+So a vertex can be cut every other round only at the center of a star, and every other vertex of every tree waits at least four rounds at some point.
+
+\paragraph{Paths.} On a path the two facts meet: the obvious schedule attains the centrality bound.
+
+\begin{proposition}\label{prop:path}
+Let $P$ be the path $v_1, v_2, \ldots, v_n$. Then
+\[
+\mathrm{OPT}(P, g) = 2 \max_{1 \leq i \leq n} g_{v_i} \max\{ i - 1,\ n - i \},
+\]
+and the sweep $(v_1, v_2, \ldots, v_n, v_{n-1}, \ldots, v_2)$ repeated forever is optimal for every $g$.
+\end{proposition}
+
+\begin{proof}
+The lower bound is Lemma~\ref{lem:ecc}, since $\mathrm{ecc}(v_i) = \max\{i - 1, n - i\}$. In the sweep, the cuts of $v_i$ are alternately $2(n - i)$ and $2(i - 1)$ rounds apart, and its first cut is at round $i \leq 2 \max\{i - 1, n - i\}$. So $T_{v_i} = 2\, \mathrm{ecc}(v_i)$ and the bound is attained.
+\end{proof}
+
+Routing on a path therefore needs no thought, and the best path for given rates places the largest rates in the middle, where eccentricity is smallest.
+
+\paragraph{Stars.} On a star the walk is forced to alternate between the center and a leaf, and the only freedom is the order of the leaves. That order is a pinwheel schedule. Recall that a pinwheel instance $(a_1, \ldots, a_k)$ is \emph{schedulable} if there is an infinite sequence over $\{1, \ldots, k\}$ in which every $a_i$ consecutive entries contain $i$~\cite{holte1989pinwheel}.
+
+\begin{proposition}\label{prop:starpin}
+Let $S_c$ be the star centered at $c$ with leaves $1, \ldots, k$, and let $H > 0$. Then $\mathrm{OPT}(S_c, g) \leq H$ if and only if $2 g_c \leq H$ and the pinwheel instance $a_i = \lfloor H / (2 g_i) \rfloor$ is schedulable.
+\end{proposition}
+
+\begin{proof}
+A walk in $S_c$ alternates $c$ with leaves, so it is determined by its sequence $\tau$ of leaves and its first vertex, and $T_c = 2$. Two cuts of leaf $i$ that are $m$ entries apart in $\tau$ are $2m$ rounds apart. If $\tau$ is a pinwheel schedule, the walk $(c, \tau_1, c, \tau_2, \ldots)$ cuts $i$ first by round $2 a_i$ and then at least every $2 a_i$ rounds, so $g_i T_i \leq 2 g_i a_i \leq H$. Conversely take a periodic walk with backlog at most $H$. Its leaf sequence is periodic and consecutive occurrences of $i$, including around the period, are at most $T_i / 2 \leq H / (2 g_i)$ entries apart, hence at most $a_i$. So every $a_i$ consecutive entries contain $i$.
+\end{proof}
+
+Exact routing on a star is thus exactly as hard as pinwheel scheduling, which has recently been claimed NP-hard~\cite{kleinberg2026pinwheel}. The design problem inherits this. Given a pinwheel instance $(a_1, \ldots, a_k)$, take rates $g_c = 1/2$ and $g_i = 1 / (2 a_i)$. A schedule with backlog at most $1$ on any graph cuts $c$ every other round, so it only ever uses edges at $c$, and by Proposition~\ref{prop:starpin} it exists if and only if the instance is schedulable. Deciding $\mathrm{OPT}_k(g) \leq 1$ is therefore pinwheel scheduling for every budget $k$. What remains open is approximation, and exact solutions on restricted rates.
+
+\paragraph{Monotonicity.} Trees can be compared by deleting leaves.
+
+\begin{lemma}[leaf removal]\label{lem:leaf}
+Let $\ell$ be a leaf of $T$ and let $T' = T - \ell$, with the rates of the remaining vertices unchanged. Then $\mathrm{OPT}(T') \leq \mathrm{OPT}(T)$.
+\end{lemma}
+
+\begin{proof}
+Let $p$ be the neighbor of $\ell$ and let $\sigma \in \Sigma(T)$. Every occurrence of $\ell$ in $\sigma$ other than a possible first entry sits between two occurrences of $p$. Delete every occurrence of $\ell$ and merge each resulting pair $p, p$ into a single $p$. The result is an infinite walk in $T'$, and deleting entries does not increase the distance between any two remaining cuts, nor the wait before a first cut. So no $T_v$ increases.
+\end{proof}
+
+By induction the optimum of any subtree is a lower bound for the whole tree. This is what makes branch and bound over partially built trees sound.
+
+\paragraph{Heap order.} Call a tree with rates \emph{heap-ordered} if it can be rooted at a vertex of largest rate so that no vertex has a larger rate than its parent. The design problem on trees never needs any other kind of tree. The reason is that in every walk on a tree, waiting times grow away from the vertex that waits least.
+
+\begin{lemma}[shadow]\label{lem:shadow}
+Let $\sigma \in \Sigma(T)$ and let $u$ be a vertex with $T_u(\sigma) < \infty$. Then $T - u$ has a component $C$ such that $T_x(\sigma) > T_u(\sigma)$ for every vertex $x \notin C$, $x \neq u$.
+\end{lemma}
+
+\begin{proof}
+The maximum gap of $u$ is attained between two consecutive cut times $a < b$ of $u$, where $a = 0$ is allowed, and $b - a = T_u \geq 2$. In rounds $a + 1, \ldots, b - 1$ the walk avoids $u$, so it stays inside one component $C$ of $T - u$. A vertex $x \notin C$ with $x \neq u$ is not cut in rounds $a + 1, \ldots, b$, nor in round $a$ if $a \geq 1$. So its last cut time before round $b$ (or $0$) is at most $a$, its next is at least $b + 1$, and $T_x \geq b + 1 - a > T_u$.
+\end{proof}
+
+\begin{theorem}\label{thm:heap}
+Let $\sigma \in \Sigma(T)$ have finite backlog $H$ under rates $g$. Then the rates can be reassigned to the vertices of $T$ so that $T$ is heap-ordered and $\sigma$ has backlog at most $H$. Consequently, for every $g$ some tree minimizing $\mathrm{OPT}(\cdot, g)$ over all trees is heap-ordered.
+\end{theorem}
+
+\begin{proof}
+Let $r$ minimize $T_v = T_v(\sigma)$ and root $T$ at $r$. For $u \neq r$ apply Lemma~\ref{lem:shadow}. The component $C$ must contain $r$, since otherwise $T_r > T_u$. So every proper descendant $x$ of $u$ lies outside $C$ and has $T_x > T_u$. Together with the minimality of $r$, this shows $T_v$ never decreases from a parent to a child. List the vertices by increasing $T_v$, breaking ties by depth, so that every vertex comes after its parent, and assign the rates in nonincreasing order along this list. Each vertex then has rate at most that of its parent and $r$ has the largest rate, so the tree is heap-ordered. The backlog does not increase: if the $k$-th pair in the list attains the new maximum $g_{(k)} T_{(k)}$, then in the original assignment one of the $k$ largest rates sat on a vertex of rank at least $k$ in the list, giving a product at least as large.
+
+For the consequence, backlogs take values in the discrete set $\{ g_i m \}$, so an optimal tree and an optimal schedule on it exist. Reassigning rates on that tree gives a labeled tree of the same shape, which is heap-ordered and no worse.
+\end{proof}
+
+A heap-ordered tree is built by adding the vertices in order of decreasing rate, each as a leaf of a vertex already placed, so there are at most $(n-1)!$ of them instead of $n^{n-2}$ labeled trees. With Lemma~\ref{lem:leaf} this gives an exact branch and bound for the design problem. Not every optimal tree is heap-ordered: ties occur.
+
+\paragraph{Edge traffic.} For a periodic schedule on $T$ let $x_e$ be the fraction of rounds in which the gardener crosses edge $e$ in a fixed direction. Deleting $e$ disconnects $T$, so the two directions are crossed equally often and $x_e$ does not depend on the direction. Every cut of $v$ is entered along one edge at $v$, so the fraction of rounds spent cutting $v$ is
+\[
+f_v = \sum_{e \ni v} x_e, \qquad \sum_{e \in E} x_e = \tfrac{1}{2}.
+\]
+Equivalently, root $T$ anywhere and let $e$ join $v$ to its parent. Summing $f$ over the subtree of $v$ with alternating signs by depth below $v$ leaves exactly $x_e$: the traffic on an edge equals the surplus of cuts at even depth over cuts at odd depth in the subtree below it. A subtree can only be reached if its even levels are cut strictly more often than its odd levels.
+
+For trees this turns the fractional bound of Theorem~\ref{thm:lb} into a combinatorial one.
+
+\begin{proposition}\label{prop:treelb}
+$\mathrm{LB}(T, g) = 2 \max \{ \sum_{i \in S} g_i : S \text{ independent in } T \}$.
+\end{proposition}
+
+\begin{proof}
+A circulation on $T$ carries equal mass on the two arcs of each edge, so $\mathcal{F}(T)$ is the set of vectors $f_v = \sum_{e \ni v} x_e$ with $x \geq 0$ and $\sum_e x_e = 1/2$. Then $\max_i g_i / f_i \leq c$ has a solution if and only if some $y = c x \geq 0$ has $\sum_{e \ni v} y_e \geq g_v$ for all $v$ and $\sum_e y_e \leq c / 2$. So $\mathrm{LB}(T, g)$ is twice the minimum weight of a fractional edge cover with demands $g$. By linear programming duality this equals the maximum of $\sum_v g_v z_v$ over $z \geq 0$ with $z_u + z_v \leq 1$ on every edge, and since $T$ is bipartite the constraint matrix is totally unimodular, so the maximum is attained at the indicator of an independent set.
+\end{proof}
+
+One colour class of $T$ carries at least half of the total rate, so $\mathrm{OPT}(T, g) \geq \mathrm{LB}(T, g) \geq \sum_i g_i$ with equality only if the two classes balance. Proposition~\ref{prop:treelb} is Corollary~\ref{cor:indep} with equality, and it fails beyond bipartite graphs: on a triangle with uniform rates $\mathrm{LB} = 1$ while the independent set bound is $2/3$.
+
+\paragraph{Neither a path nor a star.} For $n = 4$ every tree is a path or a star. For $n = 5$ a third shape appears, and it can be strictly best.
+
+\begin{example}\label{ex:fork}
+Let $g = (g_A, g_B, g_C, g_D, g_E) = \tfrac{1}{10}(3, 3, 2, 1, 1)$ and let $F$ be the tree with edges $AB$, $AC$, $BD$, $BE$. The schedule $(E, B, A, C, A, B, D, B, A, C, A, B)$ repeated forever has maximum gaps $4, 4, 6, 12, 12$, so every vertex attains backlog exactly $12/10$ and $\mathrm{OPT}(F, g) \leq 6/5$.
+
+Every path has backlog at least $9/5$. A path on five vertices has eccentricities $4, 3, 2, 3, 4$, so one of $A$, $B$ has eccentricity at least $3$, and Proposition~\ref{prop:path} gives at least $2 \cdot \tfrac{3}{10} \cdot 3$.
+
+Every star has backlog at least $8/5$. A schedulable pinwheel instance has $\sum_i 1/a_i \leq 1$. For $H < 8/5$ and a star centered at $A$, Proposition~\ref{prop:starpin} gives $a_B \leq 2$, $a_C \leq 3$ and $a_D, a_E \leq 7$, and $\tfrac12 + \tfrac13 + \tfrac27 > 1$. Centering at $B$ is symmetric, and any other center leaves both $A$ and $B$ as leaves with $a_A, a_B \leq 2$ and a third leaf.
+
+So $F$ beats every path and every star by a factor of at least $4/3$. Both $A$ and $B$ act as hubs: each trip to $D$ or $E$ passes through $B$, which needs those cuts, where a star would spend them on a center that does not.
+\end{example}
+
+\paragraph{A covering bound.} Lemma~\ref{lem:ecc} looks at one far vertex. Looking at many vertices at once gives a bound that does not depend on the shape of the tree.
+
+\begin{lemma}[cover]\label{lem:cover}
+Let $\sigma \in \Sigma(T)$ and let $S$ be a set of $k$ vertices with $T_v(\sigma) \leq m$ for all $v \in S$. Then $m \geq 2(k - 1)$. Hence, with rates sorted as $g_{(1)} \geq g_{(2)} \geq \cdots$, every tree has $\mathrm{OPT}(T, g) \geq 2 (k - 1)\, g_{(k)}$ for every $k$.
+\end{lemma}
+
+\begin{proof}
+Let $t_0$ be a round by which every vertex of $S$ has been cut, and let $t_1 \geq t_0$ be the first round such that every vertex of $S$ is cut during $[t_0, t_1]$. The vertex $y$ cut in round $t_1$ lies in $S$ and is not cut during $[t_0, t_1)$. Let $s < t_0$ be its previous cut. Rounds $s$ and $t_1$ are consecutive cuts of $y$, so $t_1 - s \leq m$. Between them the walk is closed at $y$ and visits all of $S$, so it uses a connected set of at least $k - 1$ edges and, being closed in a tree, crosses each at least twice. For the second claim apply this to the $k$ largest rates with $m = \lfloor H / g_{(k)} \rfloor$.
+\end{proof}
+
+With uniform rates the lemma gives $\mathrm{OPT}(T, g) \geq 2(n-1)/n$ on every tree, which the star attains (Example~\ref{ex:uniform}) and so does every other tree, by walking around it. No tree beats the star on uniform rates.
+
+\paragraph{An explicit constant-factor design.} Proposition~\ref{prop:star} turns a schedule for $K_n$ into one for a star. The next result needs no schedule as input.
+
+\begin{theorem}\label{thm:four}
+Let $g_1$ be a largest rate and $W = \sum_i g_i$. The star centered at vertex $1$ has an explicit periodic schedule with backlog at most $\max\{ 2 g_1,\ 4 (W - g_1) \}$. This is at most $\max\{1,\ 4(1 - g_1 / W)\} < 4$ times $\mathrm{OPT}(G, g)$ for every graph $G$, and it is optimal whenever $g_1 \geq \tfrac{2}{3} W$.
+\end{theorem}
+
+\begin{proof}
+Let $H = \max\{2 g_1, 4(W - g_1)\}$ and for each leaf $i$ let $a_i$ be the largest power of two with $a_i \leq H / (2 g_i)$. Since $g_i \leq W - g_1$ we have $H / (2 g_i) \geq 2$, so $a_i \geq 2$ and $a_i > H / (4 g_i)$. Then $\sum_i 1 / a_i < \sum_i 4 g_i / H = 4 (W - g_1) / H \leq 1$. A pinwheel instance whose periods are powers of two with density at most $1$ is schedulable by assigning each $i$ a residue class modulo $a_i$, largest classes first~\cite{holte1989pinwheel}. Proposition~\ref{prop:starpin} gives backlog at most $H$. For the ratio, $\mathrm{OPT}(G, g) \geq \max\{W, 2 g_1\}$ by Corollaries~\ref{cor:density} and~\ref{cor:indep}.
+\end{proof}
+
+The constant $4$ is not tight. On every instance we could solve exactly, the best of a path and a star is within $4/3$ of the best tree, and Example~\ref{ex:fork} attains $4/3$.
+
+\paragraph{Computations.} For small $n$ we computed $\mathrm{OPT}(T, g)$ exactly for integer rates, by searching the finite state space of positions and waiting times, and from it the best tree. For $n = 5$ (all integer rate vectors with total at most $40$) no path or star is optimal in $14\%$ of cases, for $n = 6$ (total at most $22$) in $23\%$, and for $n = 7$ and $n = 8$ (rates at most $8$ and $6$) in $38\%$ and $39\%$. In all of these, and in $500$ random instances with $n = 7$ and rates up to $20$, the ratio of the best path or star to the best tree is at most $4/3$.
 
 \subsection{Related problems}
 
